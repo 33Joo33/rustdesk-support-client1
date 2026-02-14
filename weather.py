@@ -140,11 +140,39 @@ def format_forecast(data):
     return output
 
 
+def interactive_mode():
+    """대화형 모드로 날씨를 조회합니다."""
+    print("=" * 40)
+    print("  날씨 프로그램 (대화형 모드)")
+    print("=" * 40)
+
+    api_key = get_api_key()
+
+    while True:
+        print()
+        city = input("도시 이름을 입력하세요 (종료: q): ").strip()
+        if not city or city.lower() == "q":
+            print("프로그램을 종료합니다.")
+            break
+
+        try:
+            current = get_current_weather(city, api_key)
+            print(format_current_weather(current))
+
+            show_forecast = input("5일 예보도 볼까요? (y/n): ").strip().lower()
+            if show_forecast == "y":
+                forecast = get_forecast(city, api_key)
+                print(format_forecast(forecast))
+        except SystemExit:
+            continue
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="날씨 프로그램 - 도시의 현재 날씨와 예보를 확인합니다"
     )
-    parser.add_argument("city", help="날씨를 조회할 도시 이름 (예: Seoul, Tokyo, London)")
+    parser.add_argument("city", nargs="?", default=None,
+                        help="날씨를 조회할 도시 이름 (예: Seoul, Tokyo, London). 생략하면 대화형 모드")
     parser.add_argument(
         "-f", "--forecast",
         action="store_true",
@@ -163,6 +191,11 @@ def main():
     )
 
     args = parser.parse_args()
+
+    if args.city is None:
+        interactive_mode()
+        return
+
     api_key = get_api_key()
 
     current = get_current_weather(args.city, api_key, units=args.units)
